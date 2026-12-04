@@ -1,0 +1,13 @@
+# Managed by sweep (sweep guard install). Do not edit; re-run the installer.
+[Unit]
+Description=sweep: weekly safe clean
+Documentation=https://github.com/albuquerquesz/sweep
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sweep clean --level safe --yes --notify
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+TimeoutStartSec=2h

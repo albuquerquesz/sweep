@@ -1,0 +1,5 @@
+/sweep
+/dist/
+*.test
+*.out
+coverage.*

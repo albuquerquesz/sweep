@@ -1,0 +1,13 @@
+# Managed by sweep (sweep guard install). Do not edit; re-run the installer.
+[Unit]
+Description=sweep: check free disk space and act before it runs out
+Documentation=https://github.com/albuquerquesz/sweep
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sweep check
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+TimeoutStartSec=45min

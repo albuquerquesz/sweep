@@ -1,0 +1,47 @@
+version: 2
+
+project_name: sweep
+
+before:
+  hooks:
+    # Fail on a drifted go.mod/go.sum instead of rewriting it in CI.
+    - go mod tidy -diff
+    - go mod verify
+
+builds:
+  - id: sweep
+    main: ./cmd/sweep
+    binary: sweep
+    env:
+      - CGO_ENABLED=0
+    goos: [linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X github.com/albuquerquesz/sweep/internal/cli.Version={{ .Version }}
+
+archives:
+  - id: sweep
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - README.pt-BR.md
+      - CHANGELOG.md
+      - docs/*
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^test:", "^chore:"]
+
+release:
+  github:
+    owner: albuquerquesz
+    name: sweep

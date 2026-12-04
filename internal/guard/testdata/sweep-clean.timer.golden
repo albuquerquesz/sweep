@@ -1,0 +1,12 @@
+# Managed by sweep (sweep guard install). Do not edit; re-run the installer.
+[Unit]
+Description=sweep: weekly safe clean
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=1h
+AccuracySec=1h
+
+[Install]
+WantedBy=timers.target

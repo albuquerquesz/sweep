@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l .; exit 1)
+      - name: vet
+        run: go vet ./...
+      - name: test
+        run: go test -race ./...
+      - name: build
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          GOARCH=amd64 go build -trimpath -o /tmp/sweep-amd64 ./cmd/sweep
+          GOARCH=arm64 go build -trimpath -o /tmp/sweep-arm64 ./cmd/sweep
+          /tmp/sweep-amd64 version
