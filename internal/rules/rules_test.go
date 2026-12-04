@@ -185,9 +185,9 @@ func worktreeFixture(t *testing.T, h *testutil.Home) (repo string) {
 	h.Dir("www/repo/.git/worktrees")
 	h.File("www/repo/package.json", 10, 0)
 	h.File("www/repo/node_modules/dep/index.js", 4096, 0) // main checkout: never touched
-	h.File("www/repo/.turbo/cache/blob", 8192, 0)
+	h.File("www/repo/.turbo/cache/blob", 65536, 0)
 	h.File("www/repo/node_modules/x/.turbo/blob", 8192, 0) // inside node_modules: never found
-	h.File("www/repo/apps/web/.turbo/blob", 8192, 0)
+	h.File("www/repo/apps/web/.turbo/blob", 65536, 0)
 	h.File("www/repo/apps/tiny/.turbo/blob", 1, 0)
 	for _, wt := range []string{"stale", "fresh", "busy", "locked"} {
 		gd := h.Dir("www/repo/.git/worktrees/" + wt)
@@ -216,7 +216,7 @@ func worktreeFixture(t *testing.T, h *testutil.Home) (repo string) {
 func TestStaleWorktreeNodeModules(t *testing.T) {
 	h := testutil.NewHome(t)
 	repo := worktreeFixture(t, h)
-	cfg := h.Config(func(r *config.Raw) { r.TurboMax = "4K" })
+	cfg := h.Config(func(r *config.Raw) { r.TurboMax = "32K" }) // well above one 4K block (ext4), below the 64K fixtures
 	old := fmt.Sprint(time.Now().Add(-30 * day).Unix())
 	r := &testutil.Runner{Tools: map[string]bool{"git": true}, Handle: func(c run.Cmd) (run.Result, error) {
 		if c.Name == "git" {
